@@ -1,0 +1,35 @@
+name: Publier le mini-site
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Vérifier la page
+        run: |
+          test -f index.html
+          grep -q "CI/CD fonctionne" index.html
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: .
+
+      - name: Publier la page
+        id: deployment
+        uses: actions/deploy-pages@v5
